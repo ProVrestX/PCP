@@ -1,13 +1,14 @@
 #include "ui.h"
 #include "lcd.h"
 #include "eeprom.h"
+#include "process.h"
 
 extern Lcd lcd;
 
 // uint8_t portion = PORTION;
 
-const uint8_t MAIN_MENU_SIZE = 7;
-Field main_menu[MAIN_MENU_SIZE] = {
+static const uint8_t MAIN_MENU_SIZE = 7;
+static Field main_menu[MAIN_MENU_SIZE] = {
     {"1", SELECT_MENU_ID},
     {"2", SELECT_MENU_ID},
     {"3", SELECT_MENU_ID},
@@ -17,40 +18,40 @@ Field main_menu[MAIN_MENU_SIZE] = {
     {"Settings", SETTINGS_MENU_ID}
 };
 
-const uint8_t SELECT_MENU_SIZE = 5;
-Field select_menu[SELECT_MENU_SIZE] = {
+static const uint8_t SELECT_MENU_SIZE = 5;
+static Field select_menu[SELECT_MENU_SIZE] = {
     {"Select"},
     {"<Back>", MAIN_MENU_ID},
     {"Portion: %d", 0},
     {"Mass: %dg", 0},
     {"<Ok>", PROCCES_MENU_ID}
 };
-uint8_t select_portion_pos = 0, select_mass_pos = 0;
+static uint8_t select_portion_pos = 0, select_mass_pos = 0;
 
-const uint8_t SETTINGS_MENU_SIZE = 3;
-Field settings_menu[SETTINGS_MENU_SIZE] = {
+static const uint8_t SETTINGS_MENU_SIZE = 3;
+static Field settings_menu[SETTINGS_MENU_SIZE] = {
     {"Settings"},
     {"Portion: %dg", 0},
     {"<Ok>", MAIN_MENU_ID}
 };
-uint8_t settings_portion_pos = 0;
+static uint8_t settings_portion_pos = 0;
 
-MenuFields menu_fields[] = {
+static MenuFields menu_fields[] = {
     {MAIN_MENU_ID, main_menu, MAIN_MENU_SIZE},
     {SELECT_MENU_ID, select_menu, SELECT_MENU_SIZE},
     {PROCCES_MENU_ID, NULL, 0},
     {SETTINGS_MENU_ID, settings_menu, SETTINGS_MENU_SIZE}
 };
 
-MenuId menu = MAIN_MENU_ID;
-MenuFields *current_menu = &menu_fields[(int)menu];
+static MenuId menu = MAIN_MENU_ID;
+static MenuFields *current_menu = &menu_fields[(int)menu];
 
 // char cursor_sign = CURSOR_SIGN;
 
-bool select_var_flag = 0;
-uint8_t select_id = 0;
-uint8_t cursor_pos = 0;
-uint8_t print_pos = 0;
+static bool select_var_flag = 0;
+static uint8_t select_item = 0;
+static uint8_t cursor_pos = 0;
+static uint8_t print_pos = 0;
 
 static void changeMenu();
 static void goToSelect();
@@ -156,7 +157,7 @@ void printMenu() {
             snprintf(text, 21, "%c%s", cursor_char, tmp_text);
         } 
         else if(menu == SELECT_MENU_ID && current_field.type == NAME_FIELD) {
-            snprintf(text, 21, "%c%s %d", cursor_char, current_field.text, select_id);
+            snprintf(text, 21, "%c%s %d", cursor_char, current_field.text, select_item);
         }
         else {
             snprintf(text, 21, "%c%s", cursor_char, current_field.text);
@@ -172,6 +173,8 @@ static void changeMenu() {
         goToSelect();
     }
     else if(menu == PROCCES_MENU_ID) {
+        uint16_t select_mass = menu_fields[SELECT_MENU_ID].fields[select_mass_pos].data.val;
+        process(select_item, select_mass);
         menu = MAIN_MENU_ID;
         current_menu = &menu_fields[(int)menu];
     }
@@ -187,7 +190,7 @@ static void changeMenu() {
 }
 
 static void goToSelect() {
-    select_id = cursor_pos;
+    select_item = cursor_pos;
 
     select_menu[select_portion_pos].data.val = 0;
     select_menu[select_mass_pos].data.val = 0;

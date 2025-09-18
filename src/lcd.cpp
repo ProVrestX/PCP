@@ -26,6 +26,7 @@ int Lcd::init() {
 
 void Lcd::clear() {
     lcd.clear();
+    clearText();
     lcd.setCursor(0,0);
 }
 
@@ -36,8 +37,11 @@ void Lcd::setLineText(const char *text, uint8_t line) {
     }
 
     for(int i = 0; i < 20; i++) {
+        if(text[i] == 0) {
+            memset(&lcd_text[line][i], ' ', 20-i);
+            break;
+        }
         lcd_text[line][i] = text[i];
-        if(text[i] == 0) break;
     }
 }
 
