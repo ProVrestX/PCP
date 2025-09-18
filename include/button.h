@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-#define CHANGE_TIMEOUT 1
+#define CHANGE_TIMEOUT 3
 
 class Button {
 public:
@@ -12,6 +12,7 @@ public:
     uint8_t getPin() {return pin; }
     uint8_t getState();
     uint8_t checkChange();
+    uint8_t checkClick();
 
 private:
     uint8_t pin;

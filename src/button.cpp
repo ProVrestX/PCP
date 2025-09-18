@@ -30,3 +30,8 @@ uint8_t Button::checkChange() {
 
     return 0;
 }
+
+uint8_t Button::checkClick() {
+    return checkChange() && getState();
+}
+

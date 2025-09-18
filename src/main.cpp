@@ -27,24 +27,24 @@ void setup() {
 }
 
 void loop() {
+  static uint8_t have_change_flag = 0;
 
-  if(but_up.checkChange()) {
-    if(but_up.getState()) {
-      if(pos < 255) pos++;
-    }
+  if(but_up.checkClick()) {
+    if(pos < 255) pos++;
+    have_change_flag = 1;
   }
-  if(but_down.checkChange()) {
-    if(but_down.getState()) {
-      if(pos > 0) pos--;
-    }
+  if(but_down.checkClick()) {
+    if(pos > 0) pos--;
+    have_change_flag = 1;
   }
-  if(but_sel.checkChange()) {
-    if(but_sel.getState()) {
-      select_flag = !select_flag;
-    }
+  if(but_sel.checkClick()) {
+    select_flag = !select_flag;
+    have_change_flag = 1;
   }
 
-  if(millis() - print_time >= PRINT_TIME) {
+  if(have_change_flag && millis() - print_time >= PRINT_TIME) {
+    have_change_flag = 0;
+
     char text_tmp[21] = {};
     lcd.lcdClearText();
     sprintf(text_tmp, "Pos: %d", pos);
