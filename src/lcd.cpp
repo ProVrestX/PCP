@@ -13,6 +13,10 @@ int Lcd::lcdInit() {
   lcd.print(" 1");
   lcd.setCursor(0, 3);
   lcd.print("  2");
+//   for(int i = 0; i < 80; i++) {
+//     lcd.setCursor(i%20, i/20);
+//     lcd.write(i);
+//   }
 
   lcdClearText();
 
