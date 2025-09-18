@@ -76,7 +76,7 @@ void uiInit() {
     for(int i = 0; i < SETTINGS_MENU_SIZE; i++) {
         if(settings_portion_pos == 0 && strncmp(tmp_menu->fields[i].text, "Portion", 7) == 0) {
             settings_portion_pos = i;
-            tmp_menu->fields[i].data.val = PORTION;
+            tmp_menu->fields[i].data.val = settings.portion;
         }
 
         if(settings_portion_pos != 0) {
@@ -231,4 +231,5 @@ static void changeVar(Field &current_field, int state) {
 
 static void saveSettings() {
     settings.portion = menu_fields[SETTINGS_MENU_ID].fields[settings_portion_pos].data.val;
+    saveSettingsInEEPROM();
 }

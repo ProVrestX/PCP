@@ -6,7 +6,7 @@
 // #define PORTION_POS 2
 // #define MASS_POS 3
 
-#define PORTION 50
+// #define PORTION 50
 
 #define CURSOR_SIGN '\x13' // ->
 #define CURSOR_VAR_SIGN '\x1B' // >_

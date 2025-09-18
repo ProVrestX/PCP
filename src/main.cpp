@@ -6,6 +6,7 @@
 #include "lcd.h"
 #include "button.h"
 #include "ui.h"
+#include "eeprom.h"
 
 Lcd lcd;
 Button but_up(BUTTON_UP), but_down(BUTTON_DOWN), but_sel(BUTTON_SELECT);
@@ -20,6 +21,8 @@ uint8_t pos = 0;
 void setup() {
   Serial.begin(9600);
 
+  readSettingFromEEPROM();
+
   but_up.init();
   but_down.init();
   but_sel.init();
@@ -27,7 +30,7 @@ void setup() {
   lcd.init();
 
   uiInit();
-  
+
   delay(500);
 
   // printMenu();

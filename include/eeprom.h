@@ -9,4 +9,7 @@ struct Settings {
 
 extern Settings settings;
 
+void saveSettingsInEEPROM();
+void readSettingFromEEPROM();
+
 #endif
