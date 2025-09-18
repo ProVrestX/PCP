@@ -1,7 +1,7 @@
 #include "LiquidCrystal_I2C.h"
 #include "lcd.h"
 
-int Lcd::lcdInit() {
+int Lcd::init() {
   lcd.init();
   lcd.backlight();
 
@@ -13,24 +13,25 @@ int Lcd::lcdInit() {
   lcd.print(" 1");
   lcd.setCursor(0, 3);
   lcd.print("  2");
+
 //   for(int i = 0; i < 80; i++) {
 //     lcd.setCursor(i%20, i/20);
 //     lcd.write(i);
 //   }
 
-  lcdClearText();
+  clearText();
 
   return 0;
 }
 
-void Lcd::lcdClear() {
+void Lcd::clear() {
     lcd.clear();
     lcd.setCursor(0,0);
 }
 
-void Lcd::lcdSetLineText(const char *text, uint8_t line) {
+void Lcd::setLineText(const char *text, uint8_t line) {
     if(text == NULL) {
-        lcdClearLineText(line);
+        clearLineText(line);
         return;
     }
 
@@ -40,17 +41,17 @@ void Lcd::lcdSetLineText(const char *text, uint8_t line) {
     }
 }
 
-void Lcd::lcdClearLineText(uint8_t line) {
+void Lcd::clearLineText(uint8_t line) {
     lcd_text[line][0] = 0;
 }
 
-void Lcd::lcdClearText() {
+void Lcd::clearText() {
     for(int i = 0; i < 4; i++) {
-        lcdClearLineText(i);
+        clearLineText(i);
     }
 }
 
-void Lcd::lcdPrint() {
+void Lcd::print() {
     lcd.clear();
     for(int i = 0; i < 4; i++) {
         lcd_text[i][20] = 0;

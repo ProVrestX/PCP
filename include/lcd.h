@@ -6,12 +6,12 @@
 class Lcd {
 public:
     Lcd(): lcd(0x38, 20, 4) {};
-    int lcdInit();
-    void lcdClear();
-    void lcdSetLineText(const char *text, uint8_t line);
-    void lcdClearLineText(uint8_t line);
-    void lcdClearText();
-    void lcdPrint();
+    int init();
+    void clear();
+    void setLineText(const char *text, uint8_t line);
+    void clearLineText(uint8_t line);
+    void clearText();
+    void print();
 
 private:
     LiquidCrystal_I2C lcd;

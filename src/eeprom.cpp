@@ -1,6 +1,8 @@
 #include <EEPROM.h>
 #include "eeprom.h"
 
+Settings settings;
+
 void eepromWrite(Settings &settings) {
     EEPROM.put(0, settings);
 }
