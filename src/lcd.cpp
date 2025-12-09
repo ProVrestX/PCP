@@ -1,3 +1,4 @@
+#include <Arduino.h>
 #include "LiquidCrystal_I2C.h"
 #include "lcd.h"
 
@@ -57,9 +58,11 @@ void Lcd::clearText() {
 
 void Lcd::print() {
     lcd.clear();
+    // Serial.println();
     for(int i = 0; i < 4; i++) {
         lcd_text[i][20] = 0;
         lcd.setCursor(0, i);
         lcd.print(lcd_text[i]);
+        // Serial.println(lcd_text[i]);
     }
 }

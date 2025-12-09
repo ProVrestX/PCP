@@ -1,6 +1,6 @@
 #include "ui.h"
 #include "lcd.h"
-#include "eeprom.h"
+#include "my_eeprom.h"
 #include "process.h"
 
 extern Lcd lcd;
@@ -9,12 +9,12 @@ extern Lcd lcd;
 
 static const uint8_t MAIN_MENU_SIZE = 7;
 static Field main_menu[MAIN_MENU_SIZE] = {
+    {"0", SELECT_MENU_ID},
     {"1", SELECT_MENU_ID},
     {"2", SELECT_MENU_ID},
     {"3", SELECT_MENU_ID},
     {"4", SELECT_MENU_ID},
     {"5", SELECT_MENU_ID},
-    {"6", SELECT_MENU_ID},
     {"Settings", SETTINGS_MENU_ID}
 };
 
@@ -46,8 +46,6 @@ static MenuFields menu_fields[] = {
 static MenuId menu = MAIN_MENU_ID;
 static MenuFields *current_menu = &menu_fields[(int)menu];
 
-// char cursor_sign = CURSOR_SIGN;
-
 static bool select_var_flag = 0;
 static uint8_t select_item = 0;
 static uint8_t cursor_pos = 0;
@@ -60,6 +58,7 @@ static void saveSettings();
 
 void uiInit() {
     MenuFields *tmp_menu = &menu_fields[(int)SELECT_MENU_ID];
+    
     for(int i = 0; i < SELECT_MENU_SIZE; i++) {
         if(select_portion_pos == 0 && strncmp(tmp_menu->fields[i].text, "Portion", 7) == 0) {
             select_portion_pos = i;
@@ -191,45 +190,23 @@ static void changeMenu() {
 
 static void goToSelect() {
     select_item = cursor_pos;
-
     select_menu[select_portion_pos].data.val = 0;
     select_menu[select_mass_pos].data.val = 0;
 }
 
 static void changeVar(Field &current_field, int state) {
-    // if(state == 1) {
-        if(state == 1 || current_field.data.val > 0) {
-            if(menu == SELECT_MENU_ID && cursor_pos == select_portion_pos) {
-                current_field.data.val += 1*state;
-                current_menu->fields[select_mass_pos].data.val = current_field.data.val * settings.portion;
-            }
-            else if(menu == SELECT_MENU_ID && cursor_pos == select_mass_pos) {
-                current_field.data.val += 5*state;
-            }
-            else if(menu == SETTINGS_MENU_ID && cursor_pos == settings_portion_pos) {
-                current_field.data.val += 5*state;
-            }
+    if(state == 1 || current_field.data.val > 0) {
+        if(menu == SELECT_MENU_ID && cursor_pos == select_portion_pos) {
+            current_field.data.val += 1*state;
+            current_menu->fields[select_mass_pos].data.val = current_field.data.val * settings.portion;
         }
-    // }
-    // else if(state == -1) {
-    //     if(menu == SELECT_MENU_ID && cursor_pos == select_portion_pos) {
-    //         if(current_field.data.val > 0) {
-    //             current_field.data.val--;
-    //             current_menu->fields[select_mass_pos].data.val = current_field.data.val * PORTION;
-    //         }
-    //     }
-    //     else if(menu == SELECT_MENU_ID && cursor_pos == select_mass_pos) {
-    //         if(current_field.data.val > 0) {
-    //             current_field.data.val -= 5;
-    //         }
-    //     }
-    //     else if(menu == SETTINGS_MENU_ID && cursor_pos == settings_portion_pos) {
-    //         if(current_field.data.val > 0) {
-    //             current_field.data.val -= 5;
-    //         }
-    //     }
-    // }
-
+        else if(menu == SELECT_MENU_ID && cursor_pos == select_mass_pos) {
+            current_field.data.val += 5*state;
+        }
+        else if(menu == SETTINGS_MENU_ID && cursor_pos == settings_portion_pos) {
+            current_field.data.val += 5*state;
+        }
+    }
 }
 
 static void saveSettings() {

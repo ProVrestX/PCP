@@ -1,5 +1,9 @@
 #include "button.h"
 
+
+Button::Button(uint8_t pin): pin(pin) {
+}
+
 void Button::init() {
     pinMode(pin, INPUT_PULLUP);
 }

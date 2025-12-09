@@ -7,7 +7,7 @@
 
 class Button {
 public:
-    Button(uint8_t pin): pin(pin) {};
+    Button(uint8_t pin);
     void init();
     uint8_t getPin() {return pin; }
     uint8_t getState();

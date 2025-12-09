@@ -1,7 +1,8 @@
-#ifndef EEPROM_H
-#define EEPROM_H
+#ifndef MY_EEPROM_H
+#define MY_EEPROM_H
 
-#include "Arduino.h"
+#include <Arduino.h>
+// #include <EEPROM.h>
 
 struct Settings {
     uint8_t portion;

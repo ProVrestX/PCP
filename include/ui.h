@@ -52,7 +52,7 @@ struct Field {
 
 struct MenuFields {
     MenuId menu_id;
-    Field* fields;
+    Field *fields;
     uint8_t size;
 };
 
