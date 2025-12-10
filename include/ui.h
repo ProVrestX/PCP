@@ -25,7 +25,8 @@ enum MenuId {
     MAIN_MENU_ID = 0,
     SELECT_MENU_ID,
     PROCCES_MENU_ID,
-    SETTINGS_MENU_ID
+    SETTINGS_MENU_ID,
+    CHANGE_MENU_CONTAINER_NAME
 };
 
 struct Field {

@@ -9,6 +9,7 @@ public:
     int init();
     void clear();
     void setLineText(const char *text, uint8_t line);
+    void setHalfLineText(const char *text, uint8_t line);
     void clearLineText(uint8_t line);
     void clearText();
     void print();

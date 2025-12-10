@@ -46,6 +46,21 @@ void Lcd::setLineText(const char *text, uint8_t line) {
     }
 }
 
+void Lcd::setHalfLineText(const char *text, uint8_t line) {
+    if(text == NULL) {
+        clearLineText(line);
+        return;
+    }
+
+    for(int i = 0; i < 10; i++) {
+        if(text[i] == 0) {
+            memset(&lcd_text[line][i], ' ', 10-i);
+            break;
+        }
+        lcd_text[line][i] = text[i];
+    }
+}
+
 void Lcd::clearLineText(uint8_t line) {
     lcd_text[line][0] = 0;
 }

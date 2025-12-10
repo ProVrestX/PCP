@@ -7,26 +7,51 @@ extern Lcd lcd;
 
 // uint8_t portion = PORTION;
 
+typedef struct {
+    unsigned int corner = 0;
+    unsigned int portino_mass = 0;
+    char cereal_name[21] = "None selected";
+} CONTAINERS_DATA;
+
+typedef struct {
+    const char names[10][19] = {"Rice", "Oats", "Buckwheat", 
+                                "Pearl Barley", "Millet", "Green Bean", 
+                                "Noodles", "Pasta", "Kuskus", "Bulgur"};
+} NAMES;
+
 static const uint8_t MAIN_MENU_SIZE = 7;
 static Field main_menu[MAIN_MENU_SIZE] = {
-    {"0", SELECT_MENU_ID},
     {"1", SELECT_MENU_ID},
     {"2", SELECT_MENU_ID},
     {"3", SELECT_MENU_ID},
     {"4", SELECT_MENU_ID},
     {"5", SELECT_MENU_ID},
+    {"6", SELECT_MENU_ID},
+    // {"None selected", SELECT_MENU_ID},
     {"Settings", SETTINGS_MENU_ID}
 };
 
-static const uint8_t SELECT_MENU_SIZE = 5;
+static const uint8_t CHANGE_MENU_SIZE = 6;
+static Field change_menu[CHANGE_MENU_SIZE] = {
+    {"1", SELECT_MENU_ID},
+    {"2", SELECT_MENU_ID},
+    {"3", SELECT_MENU_ID},
+    {"4", SELECT_MENU_ID},
+    {"5", SELECT_MENU_ID},
+    {"6", SELECT_MENU_ID}
+};
+
+static const uint8_t SELECT_MENU_SIZE = 6;
 static Field select_menu[SELECT_MENU_SIZE] = {
     {"Select"},
     {"<Back>", MAIN_MENU_ID},
     {"Portion: %d", 0},
     {"Mass: %dg", 0},
+    {"Angle: %s", 0},
     {"<Ok>", PROCCES_MENU_ID}
 };
-static uint8_t select_portion_pos = 0, select_mass_pos = 0;
+static uint8_t select_portion_pos = 0, select_mass_pos = 0, select_angle_pos = 0;
+char angles[3][7] = {"LOW", "MEDIUM", "HIGH"};
 
 static const uint8_t SETTINGS_MENU_SIZE = 3;
 static Field settings_menu[SETTINGS_MENU_SIZE] = {
@@ -40,7 +65,8 @@ static MenuFields menu_fields[] = {
     {MAIN_MENU_ID, main_menu, MAIN_MENU_SIZE},
     {SELECT_MENU_ID, select_menu, SELECT_MENU_SIZE},
     {PROCCES_MENU_ID, NULL, 0},
-    {SETTINGS_MENU_ID, settings_menu, SETTINGS_MENU_SIZE}
+    {SETTINGS_MENU_ID, settings_menu, SETTINGS_MENU_SIZE},
+    {CHANGE_MENU_CONTAINER_NAME, change_menu, CHANGE_MENU_SIZE}
 };
 
 static MenuId menu = MAIN_MENU_ID;
@@ -66,8 +92,11 @@ void uiInit() {
         else if(select_mass_pos == 0 && strncmp(tmp_menu->fields[i].text, "Mass", 4) == 0) {
             select_mass_pos = i;
         }
+        else if(select_angle_pos == 0 && strncmp(tmp_menu->fields[i].text, "Angle", 5) == 0) {
+            select_angle_pos = i;
+        }
 
-        if(select_portion_pos != 0 && select_mass_pos != 0) {
+        if(select_portion_pos != 0 && select_mass_pos != 0 && select_angle_pos != 0) {
             break;
         }
     }
@@ -138,6 +167,34 @@ void changeMenuPos(int state) {
     // Serial.println();
 }
 
+void changeContainerContent() {
+    char text[21] = {};
+
+//  Greatings speach
+    lcd.clear ();
+    lcd.setLineText (" Select container ", 2);
+    lcd.setLineText (" You want to edit ", 3);
+
+    delay (5000);
+
+    lcd.clear ();
+
+//  Print numbers
+    Field &current_field = current_menu->fields[print_pos];
+    char cursor_char = 0;
+
+    for (int i = 0; i < 4; i++) {
+        current_field = current_menu->fields[print_pos + i];
+        cursor_char = (i == cursor_pos - print_pos)? ((select_var_flag)? CURSOR_VAR_SIGN: CURSOR_SIGN): ' ';
+        
+        snprintf(text, 21, "%c%s", cursor_char, current_field.text);
+
+        lcd.setLineText(text, i);
+    }
+
+
+}
+
 void printMenu() {
     char text[21] = {};
 
@@ -152,7 +209,12 @@ void printMenu() {
 
         if(current_field.type == VAR_FIELD) {
             char tmp_text[21] = {};
-            snprintf(tmp_text, 21, current_field.text ,current_field.data.val);
+
+            if(print_pos+i == select_portion_pos || print_pos+i == select_mass_pos)
+                snprintf(tmp_text, 21, current_field.text, current_field.data.val);
+            else if(print_pos+i == select_angle_pos)
+                snprintf(tmp_text, 21, current_field.text, angles[current_field.data.val]);
+
             snprintf(text, 21, "%c%s", cursor_char, tmp_text);
         } 
         else if(menu == SELECT_MENU_ID && current_field.type == NAME_FIELD) {
@@ -164,6 +226,7 @@ void printMenu() {
 
         lcd.setLineText(text, i);
     }
+
     lcd.print();
 }
 
@@ -173,7 +236,8 @@ static void changeMenu() {
     }
     else if(menu == PROCCES_MENU_ID) {
         uint16_t select_mass = menu_fields[SELECT_MENU_ID].fields[select_mass_pos].data.val;
-        process(select_item, select_mass);
+        uint8_t select_angle = menu_fields[SELECT_MENU_ID].fields[select_angle_pos].data.val;
+        process(select_item, select_mass, (select_angle+1)*10);
         menu = MAIN_MENU_ID;
         current_menu = &menu_fields[(int)menu];
     }
@@ -192,6 +256,7 @@ static void goToSelect() {
     select_item = cursor_pos;
     select_menu[select_portion_pos].data.val = 0;
     select_menu[select_mass_pos].data.val = 0;
+    select_menu[select_angle_pos].data.val = 0;
 }
 
 static void changeVar(Field &current_field, int state) {
@@ -202,6 +267,10 @@ static void changeVar(Field &current_field, int state) {
         }
         else if(menu == SELECT_MENU_ID && cursor_pos == select_mass_pos) {
             current_field.data.val += 5*state;
+        }
+        else if(menu == SELECT_MENU_ID && cursor_pos == select_angle_pos) {
+            if(current_field.data.val < 2 || state == -1)
+                current_field.data.val += 1*state;
         }
         else if(menu == SETTINGS_MENU_ID && cursor_pos == settings_portion_pos) {
             current_field.data.val += 5*state;

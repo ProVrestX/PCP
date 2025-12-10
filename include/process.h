@@ -3,6 +3,6 @@
 
 #include <Arduino.h>
 
-void process(uint8_t item, int16_t mass_target);
+void process(uint8_t item, int16_t mass_target, uint8_t angle_target);
 
 #endif
